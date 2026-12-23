@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHESS ARENA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #e8bd65; letter-spacing: 3px; }
+#board {
+  width: min(92vw, 520px);
+  aspect-ratio: 1;
+  margin: 20px auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border: 5px solid #d5a94e;
+}
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(24px, 7vw, 48px);
+  cursor: pointer;
+  user-select: none;
+}
+.light { background: #f0d9b5; color: #222; }
+.dark { background: #779556; color: #222; }
+.selected { background: #e8c34a !important; }
+#status { font-size: 18px; margin: 15px; }
+button {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #e8bd65;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>♛ CHESS ARENA ♛</h1>
+<p>Welcome to Chess Arena</p>
+<div id="status">White's turn</div>
+<div id="board"></div>
+<button onclick="resetGame()">NEW GAME</button>
+
+<script>
+const game = new Chess();
+
+const symbols = {
+  wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
+  bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
+};
+
+let selected = null;
+
+function drawBoard() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  const position = game.board();
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const sq = document.createElement("div");
+      const square = String.fromCharCode(97+c) + (8-r);
+      sq.className = "square " + ((r+c)%2===0 ? "light":"dark");
+
+      const piece = position[r][c];
+      if (piece) {
+        sq.textContent = symbols[piece.color + piece.type];
+      }
+
+      if (selected === square) sq.classList.add("selected");
+
+      sq.onclick = () => clickSquare(square);
+      board.appendChild(sq);
+    }
+  }
+
+  let message = game.turn() === "w" ? "White's turn" : "Black's turn";
+  if (game.in_checkmate()) message = "CHECKMATE!";
+  else if (game.in_draw()) message = "DRAW!";
+  else if (game.in_check()) message += " - CHECK!";
+
+  document.getElementById("status").textContent = message;
+}
+
+function clickSquare(square) {
+  if (!selected) {
+    const piece = game.get(square);
+    if (piece && piece.color === game.turn()) {
+      selected = square;
+    }
+  } else {
+    const move = game.move({
+      from: selected,
+      to: square,
+      promotion: "q"
+    });
+    selected = null;
+  }
+  drawBoard();
+}
+
+function resetGame() {
+  game.reset();
+  selected = null;
+  drawBoard();
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
